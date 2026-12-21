@@ -1,5 +1,5 @@
-import os
 import json
+import os
 from typing import Any
 
 bot_dir = os.path.dirname(os.path.abspath(__file__))
@@ -76,6 +76,13 @@ def data() -> dict[str, dict[str, Any]]:
         print("data file not found")
         return {
             "core": {"role_id_administration": None},
+            "stats": {
+                "timezone": "",
+                "status-channel": "",
+                "time-channel": "",
+                "date-channel": "",
+                "users-channel": "",
+            },
             "ai": {
                 "host": "localhost",
                 "port": "11434",

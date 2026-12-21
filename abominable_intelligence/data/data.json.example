@@ -2,6 +2,13 @@
     "core": {
         "role_id_administration": ""
     },
+    "data": {
+        "timezone": "",
+        "status-channel": "",
+        "time-channel": "",
+        "date-channel": "",
+        "users-channel": ""
+    },
     "ai": {
         "host": "localhost",
         "port": 11434,
