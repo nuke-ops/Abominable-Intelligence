@@ -6,10 +6,11 @@ readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
     "cryptography>=47.0.0",
-    "hikari>=2.5.0",
-    "hikari-lightbulb>=3.2.4",
+    "hikari==2.6.0",
+    "hikari-lightbulb[crontrigger]>=3.2.4",
     "hikari-miru>=4.2.0",
     "mysql-connector-python>=9.7.0",
     "pyyaml>=6.0.3",
     "requests>=2.33.1",
+    "tzdata>=2026.6",
 ]
