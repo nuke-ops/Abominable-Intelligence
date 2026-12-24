@@ -12,9 +12,9 @@ bot_dir = os.path.dirname(os.path.abspath(__file__))
 # remove_element_from_json('config.json', ['person', 'address', 'city'])
 
 
-def add_element_to_json(file_path: str, keys: list, value: str) -> None:
+def add_element_to_json(file_path: str, keys: list[str], value: str) -> None:
     file_path = os.path.join(bot_dir + "/data", file_path)
-    with open(file_path, "r") as json_file:
+    with open(file_path, "r", encoding="utf-8") as json_file:
         json_content = json.load(json_file)
     current_level = json_content
     for key in keys[:-1]:
@@ -24,13 +24,13 @@ def add_element_to_json(file_path: str, keys: list, value: str) -> None:
             current_level[key] = {}
             current_level = current_level[key]
     current_level[keys[-1]] = value
-    with open(file_path, "w") as json_file:
+    with open(file_path, "w", encoding="utf-8") as json_file:
         json.dump(json_content, json_file, indent=4)
 
 
-def remove_element_from_json(file_path: str, keys: list) -> None:
+def remove_element_from_json(file_path: str, keys: list[str]) -> None:
     file_path = os.path.join(bot_dir + "/data", file_path)
-    with open(file_path, "r") as json_file:
+    with open(file_path, "r", encoding="utf-8") as json_file:
         json_content = json.load(json_file)
     current_level = json_content
     for key in keys[:-1]:
@@ -40,7 +40,7 @@ def remove_element_from_json(file_path: str, keys: list) -> None:
             return
     if keys[-1] in current_level:
         del current_level[keys[-1]]
-    with open(file_path, "w") as json_file:
+    with open(file_path, "w", encoding="utf-8") as json_file:
         json.dump(json_content, json_file, indent=4)
 
 
@@ -52,7 +52,7 @@ def remove_element_from_json(file_path: str, keys: list) -> None:
 def config() -> dict[str, dict[str, Any]]:
     try:
         config_file = os.path.join(bot_dir + "/data", "config.json")
-        with open(config_file) as conf:
+        with open(config_file, encoding="utf-8") as conf:
             return json.loads(conf.read())
     except FileNotFoundError:
         print("config file not found")
@@ -70,7 +70,7 @@ def config() -> dict[str, dict[str, Any]]:
 def data() -> dict[str, dict[str, Any]]:
     try:
         config_file = os.path.join(bot_dir + "/data", "data.json")
-        with open(config_file) as conf:
+        with open(config_file, encoding="utf-8") as conf:
             return json.loads(conf.read())
     except FileNotFoundError:
         print("data file not found")

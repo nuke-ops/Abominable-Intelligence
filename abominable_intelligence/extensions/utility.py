@@ -27,20 +27,28 @@ class NameFetch(
 
     @lightbulb.invoke
     async def name_fetch(self, ctx: lightbulb.Context) -> None:
-        if self.mode == "id_ping":  # ping everyone
-            members = await ctx.client.rest.fetch_members(ctx.guild_id)
-            names: list[str] = [f"<@{x.id}>" for x in members]
+        """Command to get all members names/IDs with ability to ping all of them invidually"""
+        guild_id = ctx.guild_id
+        if guild_id is None:
+            await ctx.respond("This command can only be used in a server.")
+            return
+
+        names: list[str]
+
+        if self.mode == "ping_everyone":  # ping everyone
+            members = await ctx.client.rest.fetch_members(guild_id)
+            names = [f"<@{member.id}>" for member in members]
             await ctx.respond(" ".join(names), user_mentions=members)
             return
-        elif self.mode == "id_list":  # ping with no mention
-            members = await ctx.client.rest.fetch_members(ctx.guild_id)
-            names: list[str] = [f"<@{x.id}>" for x in members]
+        elif self.mode == "user_list":  # ping with no mention
+            members = await ctx.client.rest.fetch_members(guild_id)
+            names = [f"<@{member.id}>" for member in members]
         elif self.mode == "username":  # list of usernames with no ping
-            members = await ctx.client.rest.fetch_members(ctx.guild_id)
-            names: list[str] = [f"@{x.username}" for x in members]
-        elif self.mode == "cache":  # raw list of IDs
-            members = ctx.client.app.cache.get_members_view_for_guild(ctx.guild_id)
-            names: list[str] = [f"#{x}!" for x in members]
+            members = await ctx.client.rest.fetch_members(guild_id)
+            names = [f"@{member.username}" for member in members]
+        elif self.mode == "raw_id":  # raw list of IDs
+            members = await ctx.client.rest.fetch_members(guild_id)
+            names = [f"{member.id}!" for member in members]
         else:
             return
 

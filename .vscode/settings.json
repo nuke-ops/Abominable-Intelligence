@@ -1,5 +1,11 @@
 {
     "[python]": {
-        "editor.defaultFormatter": "ms-python.black-formatter",
-    }
+        "editor.defaultFormatter": "ms-python.black-formatter"
+    },
+    "python.analysis.extraPaths": [
+        "./abominable_intelligence"
+    ],
+    "pylint.args": [
+        "--init-hook=import os, sys; sys.path.insert(0, os.path.join(r'${workspaceFolder}', 'abominable_intelligence'))"
+    ]
 }
