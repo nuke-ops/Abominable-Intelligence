@@ -6,11 +6,12 @@ import traceback
 import hikari
 import lightbulb
 import miru
-from data_manager import add_element_to_json, config, data
+from data_manager import add_element_to_json, config
+from data_manager import data as load_data
 from hooks import administration_only
 
 bot_config = config()["bot"]
-data = data()
+data = load_data()
 loader = lightbulb.Loader()
 
 
@@ -43,9 +44,13 @@ async def success(ctx: lightbulb.Context, title: str, description: str) -> None:
     )
 
 
-async def is_admin(ctx: lightbulb.Context) -> bool:
-    admin_role_id: int = data["core"]["role_id_administration"]
-    member_roles = [role.id for role in ctx.member.get_roles()]
+async def is_admin(ctx: lightbulb.Context | miru.ViewContext) -> bool:
+    """Return whether the command user is an administrator."""
+    admin_role_id = int(data["core"]["role_id_administration"])
+    member = ctx.member
+    member_roles = (
+        [role.id for role in member.get_roles()] if member is not None else []
+    )
     member_is_owner = bool(ctx.user.id == bot_config["owner_id"])
     return bool(member_is_owner or admin_role_id in member_roles)
 
@@ -57,6 +62,8 @@ class Restart(
     description="restarts the bot",
     hooks=[administration_only],
 ):
+    """Restart the bot process."""
+
     @lightbulb.invoke
     async def restart(self, ctx: lightbulb.Context):
         await ctx.respond("Restarting the bot...")
@@ -83,6 +90,7 @@ class CoreSettingsModal(miru.Modal):
     role_id_administration = miru.TextInput(
         label="administration rank", value=settings["role_id_administration"]
     )
+    """Modal for updating bot settings."""
 
     async def callback(self, ctx: miru.ModalContext) -> None:
         if self.role_id_administration.value:

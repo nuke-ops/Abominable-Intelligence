@@ -1,5 +1,6 @@
 import subprocess
 import traceback
+from typing import cast
 
 import hikari
 import lightbulb
@@ -25,13 +26,13 @@ def _list_branches() -> list[str]:
     return branches
 
 
-async def _pull(ctx: lightbulb.Context) -> None:
+async def _pull(ctx: miru.ViewContext) -> None:
     await ctx.respond("Looking for changes...")
     try:
         pull = subprocess.check_output("git pull".split()).decode()
         await ctx.respond(pull)
         if "Already up to date" not in pull:
-            await Restart().restart(ctx)
+            await getattr(Restart, "invoke")(ctx)
     except subprocess.CalledProcessError:
         await ctx.respond("Pull failed due to conflicts or other errors.")
         traceback.print_exc()
@@ -42,7 +43,7 @@ async def _pull(ctx: lightbulb.Context) -> None:
         traceback.print_exc()
 
 
-async def _checkout(ctx: lightbulb.Context, branch: str) -> None:
+async def _checkout(ctx: miru.ViewContext, branch: str) -> None:
     try:
         result = subprocess.run(
             f"git checkout {branch}".split(), capture_output=True, text=True, check=True
@@ -51,23 +52,36 @@ async def _checkout(ctx: lightbulb.Context, branch: str) -> None:
         current_branch = subprocess.check_output(
             "git branch --show-current".split()
         ).decode()
-        await success(ctx, f"Current branch: {current_branch}", branch_set)
+        await success(
+            cast(lightbulb.Context, ctx),
+            f"Current branch: {current_branch}",
+            branch_set,
+        )
     except subprocess.CalledProcessError as e:
         error_output = e.stderr if e.stderr else "No error output available"
-        await error(ctx, "checkout", f"Something went wrong: {error_output}", e)
+        await error(
+            cast(lightbulb.Context, ctx),
+            "checkout",
+            f"Something went wrong: {error_output}",
+            e,
+        )
     except Exception as e:
-        await error(ctx, "checkout", "An unexpected error occurred", e)
+        await error(
+            cast(lightbulb.Context, ctx), "checkout", "An unexpected error occurred", e
+        )
 
 
-async def _branches(ctx: lightbulb.Context) -> None:
+async def _branches(ctx: miru.ViewContext) -> None:
     current_branch = subprocess.check_output(
         "git branch --show-current".split()
     ).decode()
     branches = subprocess.check_output("git branch -r".split()).decode()
-    await success(ctx, f"Current branch: {current_branch}", branches)
+    await success(
+        cast(lightbulb.Context, ctx), f"Current branch: {current_branch}", branches
+    )
 
 
-async def _reset(ctx: lightbulb.Context) -> None:
+async def _reset(ctx: miru.ViewContext) -> None:
     await ctx.respond("Backing up the branch...")
     message = await ctx.interaction.fetch_initial_response()
     try:
@@ -114,7 +128,8 @@ class GitButtons(miru.View):
     async def on_timeout(self) -> None:
         for button in self.children:
             button.disabled = True
-        await self.message.edit(components=self)
+        if self.message is not None:
+            await self.message.edit(components=self)
 
     async def view_check(self, ctx: miru.ViewContext) -> bool:
         if not await is_admin(ctx):

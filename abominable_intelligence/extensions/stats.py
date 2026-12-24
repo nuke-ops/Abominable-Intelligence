@@ -70,7 +70,6 @@ async def update_member_status(app: hikari.GatewayBot) -> None:
 
     for member in members.values():
         if member.is_bot:
-            counts["bots"] += 1
             continue
 
         presence = presences.get(member.id)
@@ -92,8 +91,7 @@ async def update_member_status(app: hikari.GatewayBot) -> None:
         f"🟢 {counts['online']} | "
         f"⛔ {counts['busy']} | "
         f"🌙 {counts['sleeping']} | "
-        f"⚫ {counts['offline']} | "
-        f"🤖 {counts['bots']}",
+        f"⚫ {counts['offline']}",
     )
 
 
@@ -111,7 +109,14 @@ async def update_server_info(app: hikari.GatewayBot) -> None:
         logger.warning("Guild member count is unavailable.")
         return
 
-    await edit_channel_name(app, CHANNELS["users"], f"Users: {guild.member_count}")
+    members = app.cache.get_members_view_for_guild(GUILD_ID)
+    bot_count = sum(member.is_bot for member in members.values())
+
+    await edit_channel_name(
+        app,
+        CHANNELS["users"],
+        f"Users: {guild.member_count} | 🤖 {bot_count}",
+    )
 
 
 async def refresh_all(app: hikari.GatewayBot) -> None:
